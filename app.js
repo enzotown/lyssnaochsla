@@ -411,30 +411,11 @@ const SND = {
 };
 
 /* ---------------- röst ---------------- */
-let voice = null, canSpeak = 'speechSynthesis' in window;
-function pickVoice() {
-  if (!canSpeak) return;
-  try {
-    const vs = window.speechSynthesis.getVoices() || [];
-    voice = vs.filter(v => /sv[-_]SE/i.test(v.lang))
-      .sort((a, b) => (/sofie|female|kvinna/i.test(b.name) ? 1 : 0) - (/sofie|female|kvinna/i.test(a.name) ? 1 : 0))[0]
-      || vs.filter(v => /^sv/i.test(v.lang))[0] || null;
-  } catch (e) { voice = null; }
-}
-if (canSpeak) { pickVoice(); window.speechSynthesis.onvoiceschanged = pickVoice; }
 
 function speak(str, now) {
+  /* rösten är en inspelad mp3-fil (Shipholm TTS) – saknas den är appen tyst */
   if (!str) return;
-  if (window.__rost && window.__rost(str, !!now)) return; // röst från Shipholm (färdig mp3)
-  if (!canSpeak) return;
-  try {
-    if (now) window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(str);
-    u.lang = 'sv-SE';
-    if (voice) u.voice = voice;
-    u.rate = 0.9; u.pitch = 1.05; u.volume = 1;
-    window.speechSynthesis.speak(u);
-  } catch (e) { /* rösten är en bonus, aldrig ett krav */ }
+  if (window.__rost && window.__rost(str)) return;
 }
 
 /* ---------------- kort ---------------- */
