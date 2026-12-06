@@ -298,6 +298,10 @@ const G = {
 };
 window.__errs = [];
 
+/* Skolappar's snippet (index.html): six cards are a round, for a teacher's class mode */
+const report = (name, value) => window.skolappar?.event(name, value);
+let forstaSlag = 0;   // cards of this round hit at the first tap
+
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function shuffle(a) {
   a = a.slice();
@@ -692,6 +696,8 @@ function nyOmgang() {
   G.rundaTagna = 0;
   G.fraga = -1;
   G.misses = 0;
+  forstaSlag = 0;
+  report('round_start');
   G.nextDo = 'fraga';
   G.nextAt = G.t + 0.75;
 }
@@ -710,6 +716,7 @@ function start() {
 function nyFraga() {
   const kvar = G.kort.map((k, i) => k.tagen ? -1 : i).filter(i => i >= 0);
   if (!kvar.length) {
+    report('round_done', Math.round(100 * forstaSlag / G.kort.length));
     speak(ROST.runda, true);
     G.nextDo = 'runda';
     G.nextAt = G.t + 2.1;
@@ -747,6 +754,7 @@ function slag(i) {
   const k = G.kort[i];
   if (!k || k.tagen) return;
   if (i === G.fraga) {
+    if (G.misses === 0) forstaSlag++;
     k.tagen = true;
     k.glow = false;
     const p = L.pos[i];
@@ -767,6 +775,7 @@ function slag(i) {
     G.misses++;
     SND.fel();
     speak(ROST.fel, true);
+    if (G.misses === 2) report('hint');   // the right card lights
     if (G.misses >= 2) {
       G.kort[G.fraga].glow = true;
       SND.hjalp();
